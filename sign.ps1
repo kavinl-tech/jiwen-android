@@ -1,11 +1,13 @@
 # Run after assembleRelease, from the project root.
+param([switch]$Arm64)
 $ErrorActionPreference='Stop'
 $tools=Join-Path $PSScriptRoot '.tools'
 $sdk=if($env:ANDROID_HOME){$env:ANDROID_HOME}else{Join-Path $tools 'sdk'}
 $bin=Join-Path $sdk 'build-tools\35.0.0'
 $key=Join-Path $tools 'jiwen.jks'
 $secret=Join-Path $tools 'jiwen.pass'
-$unsigned=Join-Path $PSScriptRoot 'app\build\outputs\apk\release\app-release-unsigned.apk'
+$abi=if($Arm64){'arm64-v8a'}else{'universal'}
+$unsigned=Join-Path $PSScriptRoot "app\build\outputs\apk\release\app-$abi-release-unsigned.apk"
 if(!(Test-Path -LiteralPath $unsigned)){ throw 'Build assembleRelease first.' }
 New-Item -ItemType Directory -Force -Path $tools | Out-Null
 if(!(Test-Path -LiteralPath $key)){
@@ -18,7 +20,7 @@ if(!(Test-Path -LiteralPath $key)){
     & keytool.exe -genkeypair -keystore $key -storetype PKCS12 -storepass:file $secret -alias jiwen -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Jiwen Android'
     if($LASTEXITCODE -ne 0){throw 'Key generation failed'}
 }
-$apk=Join-Path $PSScriptRoot 'Jiwen-1.1.0.apk'
+$apk=Join-Path $PSScriptRoot $(if($Arm64){'Jiwen-1.2.0-arm64.apk'}else{'Jiwen-1.2.0.apk'})
 & "$bin\apksigner.bat" sign --ks $key --ks-key-alias jiwen --ks-pass "file:$secret" --out $apk $unsigned
 if($LASTEXITCODE -ne 0){throw 'Signing failed'}
 & "$bin\apksigner.bat" verify --verbose --print-certs $apk

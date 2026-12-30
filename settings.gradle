@@ -7,7 +7,7 @@ pluginManagement {
 }
 dependencyResolutionManagement {
     repositories {
-        google { content { includeGroupByRegex "com[.]android.*"; includeGroupByRegex "androidx.*"; includeGroupByRegex "com[.]google[.]android.*"; includeGroupByRegex "com[.]google[.]testing.*" } }
+        google { content { includeGroupByRegex "com[.]android.*"; includeGroupByRegex "androidx.*"; includeGroupByRegex "com[.]google[.]android.*"; includeGroupByRegex "com[.]google[.]mlkit.*"; includeGroupByRegex "com[.]google[.]firebase.*"; includeGroupByRegex "com[.]google[.]gms.*"; includeGroupByRegex "com[.]google[.]testing.*" } }
         mavenCentral()
     }
 }

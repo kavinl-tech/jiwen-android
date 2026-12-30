@@ -189,12 +189,12 @@ private val badges=mapOf(
     val t=LocalWords.current
     LazyColumn(width,state=state,contentPadding=listInset) {
         item {
-            Heading(t("设置"),t("技闻")+"  1.1.0")
+            Heading(t("设置"),t("技闻")+"  1.2.0")
             Section(t("外观"))
             Segments(listOf(t("跟随系统"),t("浅色"),t("深色")),vm.theme,vm::display)
             Section(t("界面语言"))
             Segments(listOf(t("系统"),"简体","繁體","English"),vm.language,vm::language)
-            Text(t("文章保留原文语言。"),Modifier.padding(top=7.dp,start=4.dp),fontSize=13.sp,color=colors.onSurfaceVariant)
+            Text(t("正文跟随界面语言，首次中英互译需联网下载约 30 MB 语言包。"),Modifier.padding(top=7.dp,start=4.dp),fontSize=13.sp,color=colors.onSurfaceVariant)
             Spacer(Modifier.height(20.dp))
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(t("资讯来源"),Modifier.weight(1f),fontSize=22.sp,fontWeight=Bold)

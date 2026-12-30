@@ -12,7 +12,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.jsoup.Jsoup
 import java.io.File
-import java.net.URI
 import java.security.MessageDigest
 
 class Library(private val app:Context) {
@@ -68,13 +67,12 @@ class Library(private val app:Context) {
 
     suspend fun load(item:Story,force:Boolean=false):Article=withContext(Dispatchers.IO) {
         locks[item.url.hashCode() and 15].withLock {
-            if(!force) cached(item)?.takeUnless { it.preview }?.let { return@withLock it }
+            if(!force) cached(item)?.takeUnless { it.preview || it.format<2 }?.let { return@withLock it }
             val article=network.withPermit {
-                val uri=URI(item.url)
-                require(uri.scheme=="https" && uri.host==URI(item.source.url).host && uri.userInfo==null)
-                val response=Jsoup.connect(item.url.substringBefore('#')).userAgent("Mozilla/5.0 (Android) Jiwen/1.1")
-                    .timeout(14000).maxBodySize(5_000_000).execute()
-                extractPage(item,response.body())
+                retrieve(item) { url ->
+                    Jsoup.connect(url).userAgent("Mozilla/5.0 (Android) Jiwen/1.2")
+                        .ignoreContentType(true).timeout(9000).maxBodySize(5_000_000).execute().body()
+                }
             }
             check(article.readable)
             runCatching { save(item,article) }

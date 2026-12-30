@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
@@ -34,6 +33,28 @@ import kotlinx.coroutines.*
     var loading by remember { mutableStateOf(true) }
     var cached by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    val brief by produceState<Brief?>(null,story,t.index) {
+        value=withContext(Dispatchers.IO) { offlineBrief(context,story.url,t.index) }
+    }
+    var original by remember { mutableStateOf(false) }
+    var translateAttempt by remember { mutableIntStateOf(0) }
+    var translating by remember { mutableStateOf(false) }
+    var translationError by remember { mutableStateOf(false) }
+    val translated=remember(article,t.index,brief) { mutableStateMapOf<Int,Block>() }
+    LaunchedEffect(article,t.index,original,translateAttempt,brief) {
+        val data=article ?: return@LaunchedEffect
+        if(original) return@LaunchedEffect
+        translationError=false
+        translating=true
+        try {
+            val title=brief?.title ?: story.title
+            vm.translations.read(t.index,listOf(Block("title",title))+data.blocks) { i,block ->
+                translated[i]=block
+            }
+        } catch(e:CancellationException) { throw e }
+        catch(_:Exception) { translationError=true }
+        finally { translating=false }
+    }
     val saved=vm.saved.any { it.url==story.url }
     val back={vm.current=null}
     BackHandler(onBack=back)
@@ -45,8 +66,10 @@ import kotlinx.coroutines.*
                 article=withContext(Dispatchers.IO) { vm.library.cached(story) }
                 cached=article!=null
             }
-            if(retry>0 || article?.preview!=false) {
-                article=vm.library.load(story,retry>0)
+            if(retry>0 || article?.preview!=false || article?.format!=2) {
+                val fresh=vm.library.load(story,retry>0)
+                if(fresh.preview && article?.preview==false) { failed=true; return@LaunchedEffect }
+                article=fresh
                 cached=false
             }
         } catch(e:CancellationException) { throw e }
@@ -74,7 +97,7 @@ import kotlinx.coroutines.*
                 verticalArrangement=Arrangement.spacedBy(15.dp)) {
                 item {
                     Text(t(story.tags.first()),fontSize=14.sp,color=colors.primary,fontWeight=FontWeight.SemiBold)
-                    SelectionContainer { Text(story.title,Modifier.padding(vertical=10.dp),fontWeight=FontWeight.Bold,fontSize=27.sp,lineHeight=36.sp) }
+                    SelectionContainer { Text(if(original) story.title else translated[0]?.value ?: brief?.title ?: story.title,Modifier.padding(vertical=10.dp),fontWeight=FontWeight.Bold,fontSize=27.sp,lineHeight=36.sp) }
                     Text(t(story.source.label)+"  ·  "+date(story.time),fontSize=14.sp,color=colors.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         Text(when {
@@ -88,21 +111,34 @@ import kotlinx.coroutines.*
                             catch(_:Exception) { Toast.makeText(context,t("请先安装可打开网页的浏览器"),Toast.LENGTH_SHORT).show() }
                         }) { Text(t("查看原文")+" ↗") }
                     }
+                    if(article!=null) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            TextButton(onClick={original=!original}) { Text(if(original)t("译文") else t("原文")) }
+                            if(!original) {
+                                Text(when {
+                                    translationError->t("部分内容未翻译，请检查网络或语言包")
+                                    translating->t("正在准备翻译，首次需下载语言包")
+                                    translated.isNotEmpty()->t("由 Google 翻译提供机器翻译")
+                                    else->""
+                                },Modifier.weight(1f),fontSize=12.sp,lineHeight=17.sp,color=colors.onSurfaceVariant)
+                                if(translationError)TextButton(onClick={translateAttempt++}) { Text(t("重试")) }
+                            }
+                        }
+                    }
                     HorizontalDivider(color=colors.outlineVariant,thickness=0.5.dp)
                 }
-                items(article?.blocks.orEmpty(),contentType={it.kind}) { b ->
-                    when(b.kind) {
-                        "img" -> Picture(vm,b.value)
-                        "h" -> Text(b.value,Modifier.padding(top=10.dp),fontWeight=FontWeight.Bold,fontSize=22.sp,lineHeight=30.sp)
-                        "caption" -> Text(b.value,color=colors.onSurfaceVariant,fontSize=14.sp,lineHeight=21.sp)
-                        "code","row" -> SelectionContainer {
-                            Text(b.value,Modifier.fillMaxWidth().background(colors.background,RoundedCornerShape(12.dp))
-                                .horizontalScroll(rememberScrollState()).padding(12.dp),fontSize=14.sp,lineHeight=21.sp,fontFamily=FontFamily.Monospace)
-                        }
-                        else -> SelectionContainer { Text(b.value,fontSize=18.sp,lineHeight=30.sp,letterSpacing=0.sp) }
+                val summary=brief
+                if(summary!=null && (article==null || (!original && (translationError || translating)))) item {
+                    Column(Modifier.fillMaxWidth().background(colors.background,RoundedCornerShape(14.dp)).padding(14.dp)) {
+                        Text(t("离线摘要"),color=colors.primary,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                        Text(summary.text,Modifier.padding(top=5.dp),fontSize=16.sp,lineHeight=25.sp)
                     }
                 }
-                if(failed) item {
+                itemsIndexed(article?.blocks.orEmpty(),contentType={_,b->b.kind}) { i,source ->
+                    val b=if(original)source else translated[i+1] ?: source
+                    if(b.kind=="img") Picture(vm,b.value) else TextBlock(b)
+                }
+                if(failed || (!loading && article?.preview==true)) item {
                     Column(Modifier.fillMaxWidth().background(colors.background,RoundedCornerShape(16.dp)).padding(16.dp)) {
                         if(article==null) Text(t("暂时无法获取正文"),fontWeight=FontWeight.SemiBold)
                         Text(when {article==null->t("请检查网络，或直接查看原文。")

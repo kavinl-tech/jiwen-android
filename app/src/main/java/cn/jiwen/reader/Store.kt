@@ -17,7 +17,7 @@ private fun download(source:Source, etag:String?, modified:String?,library:Libra
     return try {
         connection.connectTimeout=7000
         connection.readTimeout=10000
-        connection.setRequestProperty("User-Agent","Jiwen/1.1 (Android; RSS Reader)")
+        connection.setRequestProperty("User-Agent","Jiwen/1.2 (Android; RSS Reader)")
         etag?.let { connection.setRequestProperty("If-None-Match",it) }
         modified?.let { connection.setRequestProperty("If-Modified-Since",it) }
         if(connection.responseCode==304) return null
@@ -42,6 +42,8 @@ private fun download(source:Source, etag:String?, modified:String?,library:Libra
 class Store(app:Application):AndroidViewModel(app) {
     private val prefs=app.getSharedPreferences("reader",0)
     val library=Library(app)
+    val translations=TranslationEngine(app)
+    override fun onCleared() { translations.close() }
     var current by mutableStateOf<Story?>(null)
     var language by mutableIntStateOf(prefs.getInt("language",0)); private set
     fun language(value:Int) {
@@ -119,14 +121,14 @@ class Store(app:Application):AndroidViewModel(app) {
                 try {
                     val update=withContext(Dispatchers.IO) {
                         slots.withPermit {
-                            download(s,prefs.getString("etag2_$id",null),prefs.getString("modified2_$id",null),library)
+                            download(s,prefs.getString("etag3_$id",null),prefs.getString("modified3_$id",null),library)
                         }
                     }
                     val editor=prefs.edit()
                     if(update!=null) {
                         rows=merge(rows,id,update.rows)
                         editor.putString("feed$id",encode(rows.filter { it.id==id }))
-                            .putString("etag2_$id",update.etag).putString("modified2_$id",update.modified)
+                            .putString("etag3_$id",update.etag).putString("modified3_$id",update.modified)
                     }
                     val time=System.currentTimeMillis()
                     last[id]=time

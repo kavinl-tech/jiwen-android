@@ -1,0 +1,198 @@
+[
+ [
+  "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/",
+  "Dynamo 允许推理引擎使用独立容器",
+  "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
+  "Dynamo 新增配套容器，可在 Kubernetes 中与原有推理容器一起运行。两者通过 gRPC 通信，推理服务无需直接集成 Dynamo 的内部组件。",
+  "Dynamo can now deploy a companion container alongside an existing inference service in Kubernetes. They communicate via gRPC, keeping the engine separate from Dynamo internals."
+ ],
+ [
+  "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/",
+  "用 PyTorch 微调 Nemotron 3.5 Decision",
+  "Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch",
+  "这份教程演示如何用标注样本调整候选结果的评分。它以金融事件分类为例，比较了 LoRA 和完整微调。",
+  "This PyTorch tutorial adapts a model that scores candidate outcomes. It compares LoRA and full fine-tuning using labeled financial events."
+ ],
+ [
+  "https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/",
+  "在 CCCL 中选择和分析浮点精度",
+  "Flexible Floating Point Precision and Analysis in CCCL",
+  "示例介绍如何组合两个低精度值来表示更高精度的数，并在 CUDA 代码中比较精度和计算开销。",
+  "The article shows how to represent a higher-precision number using two lower-precision values and compare accuracy and cost in CUDA."
+ ],
+ [
+  "https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/",
+  "用 NVIDIA Auto-Ontology 为智能体补充业务背景",
+  "Ground Agents in Business Context with NVIDIA Auto-Ontology",
+  "工具从数据库元数据起草业务概念及对应字段，供专家校对。分析智能体可通过 MCP 或 REST 读取这些定义。",
+  "The tools draft business definitions and field mappings from database metadata for expert review. Analytics agents can then query them through MCP or REST."
+ ],
+ [
+  "https://help.aliyun.com/zh/model-studio/newly-released-models#region-0-2026-12-25-happyshrimp-2-0",
+  "HappyShrimp 2.0 音乐生成",
+  "HappyShrimp 2.0 music generation",
+  "百炼新增 HappyShrimp 2.0，可用文字或参考音频创建音乐，也可编辑已有音频。",
+  "Model Studio added HappyShrimp 2.0 for generating music from text or reference audio and editing existing audio."
+ ],
+ [
+  "https://help.aliyun.com/zh/model-studio/newly-released-models#region-0-2026-12-25-kling-v4-flash",
+  "可灵视频生成模型更新",
+  "Kling video models on Model Studio",
+  "这条更新集中列出可灵 4.5 预览版和 4 系列 Flash 的视频生成接口，包括参考视频生成。",
+  "The update groups Kling 4.5 preview and Kling 4 Flash video endpoints, including reference-guided generation."
+ ],
+ [
+  "https://help.aliyun.com/zh/model-studio/newly-released-models#region-0-2026-12-22-happyoyster-1-5-adventure",
+  "HappyOyster 1.5 Adventure 世界模型",
+  "HappyOyster 1.5 Adventure world model",
+  "百炼把 HappyOyster 1.5 Adventure 列入世界模型服务。具体的输入参数与可用区域见模型文档。",
+  "Model Studio lists HappyOyster 1.5 Adventure under world models. The model documentation describes supported inputs and regions."
+ ],
+ [
+  "https://help.aliyun.com/zh/model-studio/newly-released-models#region-0-2026-12-16-vanchin-deepseek-v4-1-flash-1214",
+  "百炼更新 DeepSeek V4.1 Flash",
+  "DeepSeek V4.1 Flash on Model Studio",
+  "这条记录涵盖 vanchin 提供的 DeepSeek V4.1 Flash 1214 版本，列出文本生成、视觉理解与深度思考能力。",
+  "The entry lists text generation, visual understanding and reasoning for the Vanchin edition of DeepSeek V4.1 Flash 1214."
+ ],
+ [
+  "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8",
+  "Qwen/Qwen4-35B-A3B-FP8",
+  "Qwen/Qwen4-35B-A3B-FP8",
+  "这是 Qwen4-35B-A3B 的 FP8 权重版本。部署前需核对推理框架和硬件对 FP8 的支持。",
+  "This is the FP8 checkpoint of Qwen4-35B-A3B. Check FP8 support in the inference runtime and hardware before deployment."
+ ],
+ [
+  "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+  "Qwen/Qwen4-35B-A3B",
+  "Qwen/Qwen4-35B-A3B",
+  "模型卡说明 Qwen4-35B-A3B 的推理和部署方式，并区分基础权重和用于加速生成的多词预测组件。",
+  "The model card describes inference and deployment for Qwen4-35B-A3B and distinguishes the main weights from the multi-token prediction component."
+ ],
+ [
+  "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo",
+  "Qwen/Qwen-Image-2.1-Turbo",
+  "Qwen/Qwen-Image-2.1-Turbo",
+  "Turbo 版面向文生图和图像编辑，使用八步去噪缩短生成流程。",
+  "The Turbo checkpoint uses eight denoising steps for text-to-image generation and image editing."
+ ],
+ [
+  "https://huggingface.co/Qwen/Qwen-Image-2.1-PE-I2I",
+  "Qwen/Qwen-Image-2.1-PE-I2I",
+  "Qwen/Qwen-Image-2.1-PE-I2I",
+  "这是 Qwen-Image-2.1 系列的图像编辑相关权重。模型卡说明图像生成架构与使用方法。",
+  "This Qwen-Image-2.1 checkpoint supports image editing. Its card describes the visual generator and how to use the weights."
+ ],
+ [
+  "https://github.com/QwenLM/qwen-code/releases/tag/desktop-v0.35.0",
+  "Qwen Code 桌面版 0.35.0",
+  "qwen-code · Qwen Code Desktop v0.35.0",
+  "发布记录包含子会话推理强度设置，以及服务重启后运行状态恢复的测试。",
+  "The desktop release includes reasoning-effort controls for child sessions and recovery tests for restarting the service."
+ ],
+ [
+  "https://github.com/QwenLM/qwen-code/releases/tag/sdk-typescript-v0.1.65",
+  "Qwen Code TypeScript SDK 0.1.65",
+  "qwen-code · SDK TypeScript Release v0.1.65",
+  "此版 TypeScript SDK 内置 0.35.0 版命令行工具。",
+  "This TypeScript SDK ships with version 0.35.0 of the command-line tool."
+ ],
+ [
+  "https://github.com/QwenLM/qwen-code/releases/tag/v0.35.0",
+  "Qwen Code 0.35.0 发布",
+  "qwen-code · Release v0.35.0",
+  "可在本地服务状态页查看运行资源，按工作区筛选并释放空闲实例。",
+  "The local service view can filter runtime resources by workspace and release idle instances."
+ ],
+ [
+  "https://github.com/QwenLM/qwen-code/releases/tag/v0.34.0-nightly.20261230.e1193db4",
+  "Qwen Code 0.34.0 每夜构建",
+  "qwen-code · Release v0.34.0-nightly.20261230.e1193db4",
+  "本次开发构建调整了工作区与会话中的 Git 发现逻辑，并更新了只读诊断测试。",
+  "This nightly build updates Git discovery in workspaces and sessions and revises tests for read-only diagnostics."
+ ],
+ [
+  "https://huggingface.co/tencent/Joi-C1-Avatar",
+  "tencent/Joi-C1-Avatar",
+  "tencent/Joi-C1-Avatar",
+  "Joi C1-Avatar 提供实时数字人的推理权重，面向单张消费级显卡。文档列出了支持的显卡及显存要求。",
+  "Joi C1-Avatar provides weights for running a streaming avatar on one consumer GPU. Its documentation lists hardware and memory requirements."
+ ],
+ [
+  "https://huggingface.co/tencent/Hy4.1-flash-INT4",
+  "tencent/Hy4.1-flash-INT4",
+  "tencent/Hy4.1-flash-INT4",
+  "这是 Hy4.1 Flash 的 INT4 量化版本。模型卡提供不同推理框架的部署说明。",
+  "This is the INT4 quantized edition of Hy4.1 Flash. The model card covers deployment across inference runtimes."
+ ],
+ [
+  "https://huggingface.co/tencent/Hy4.1-flash",
+  "tencent/Hy4.1-flash",
+  "tencent/Hy4.1-flash",
+  "Hy4.1 Flash 的模型卡介绍知识工作、前端开发和电脑操作任务，并提供部署及推测解码说明。",
+  "The Hy4.1 Flash card covers knowledge work, front-end development and computer use, along with deployment and speculative decoding."
+ ],
+ [
+  "https://huggingface.co/tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8",
+  "tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8",
+  "tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8",
+  "DSpine2 是为 DeepSeek V4.1 Flash 配套的推测解码草稿模型，每轮并行预测八个候选词元。",
+  "DSpine2 assists speculative decoding for DeepSeek V4.1 Flash by proposing eight tokens in parallel."
+ ],
+ [
+  "https://github.com/Tencent/WeKnora/releases/tag/v0.9.3",
+  "WeKnora · v0.9.3",
+  "WeKnora · v0.9.3",
+  "新增模型费用追踪，可按智能体、知识库和任务查看用量，设置每日或每月提醒。",
+  "Model cost tracking breaks usage down by agent, knowledge base or task and supports daily and monthly alerts."
+ ],
+ [
+  "https://github.com/Tencent/WeKnora/releases/tag/v0.9.1",
+  "WeKnora · v0.9.1",
+  "WeKnora · v0.9.1",
+  "此版增加会话隔离桌面，并为搜索和网页读取接入 DeepSeek。",
+  "This release adds isolated desktops for sessions and DeepSeek support for web searches and page retrieval."
+ ],
+ [
+  "https://github.com/Tencent/WeKnora/releases/tag/v0.9.0",
+  "WeKnora · v0.9.0",
+  "WeKnora · v0.9.0",
+  "此版改进文档跳转和发布说明链接，并更新人工参与时的提示保存方式。",
+  "Changes cover documentation links and how prompts for human intervention are stored."
+ ],
+ [
+  "https://github.com/Tencent/WeKnora/releases/tag/v0.8.3",
+  "WeKnora · v0.8.3",
+  "WeKnora · v0.8.3",
+  "维护更新调整文档站路径并补充版本页面的测试。",
+  "This maintenance release revises documentation paths and adds tests for release pages."
+ ],
+ [
+  "https://github.com/Tencent/ncnn/releases/tag/20261020",
+  "ncnn 20261020 跨平台预编译库",
+  "ncnn 20261020 prebuilt binaries",
+  "Android 构建使用 NDK r30，此版同时列出鸿蒙、苹果平台、Linux、Windows 及 WebAssembly 的构建包。",
+  "The Android build uses NDK r30. Other packages cover HarmonyOS, Apple platforms, Linux, Windows and WebAssembly."
+ ],
+ [
+  "https://github.com/Tencent/ncnn/releases/tag/20260526",
+  "ncnn 20260526 跨平台预编译库",
+  "ncnn 20260526 prebuilt binaries",
+  "此版使用 Android NDK r29 和鸿蒙 SDK 5.0.3，并列出各平台的下载文件和架构。",
+  "This release uses Android NDK r29 and HarmonyOS SDK 5.0.3. The release notes map downloads to architectures."
+ ],
+ [
+  "https://github.com/Tencent/ncnn/releases/tag/20260113",
+  "ncnn 20260113 跨平台预编译库",
+  "ncnn 20260113 prebuilt binaries",
+  "此版使用 Android NDK r29 和 Xcode 16.4，另有包含子模块的完整源码包。",
+  "The builds use Android NDK r29 and Xcode 16.4. A separate source archive includes the submodules."
+ ],
+ [
+  "https://github.com/Tencent/ncnn/releases/tag/20250916",
+  "ncnn 20250916 跨平台预编译库",
+  "ncnn 20250916 prebuilt binaries",
+  "此版使用 Android NDK r28c 和 Xcode 15.2。说明中列出各平台静态库和完整源码包。",
+  "The builds use Android NDK r28c and Xcode 15.2. The notes list static libraries and a complete source archive."
+ ]
+]

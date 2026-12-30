@@ -23,6 +23,8 @@ class ReaderTest {
     }).around(ui)
     private fun tap(text:String) = ui.onAllNodesWithText(text).onLast().performClick()
     @Test fun readingFlow() {
+        assertEquals("開發",scriptConverter(2)("开发"))
+        assertEquals("开发",scriptConverter(1)("開發"))
         offlineReading()
         languageAndCachedArticle()
     }
@@ -31,6 +33,18 @@ class ReaderTest {
         tap("设置")
         tap("繁體")
         ui.onNodeWithText("介面語言").assertIsDisplayed()
+        tap("廠商")
+        ui.onNodeWithText("字節跳動").performClick()
+        val context=ApplicationProvider.getApplicationContext<Application>()
+        val second=decode(context.assets.open("initial.json").bufferedReader().use {it.readText()}).filter {it.id==7}[1]
+        Library(context).save(second,Article(listOf(Block("p","软件开发"),Block("code:python","print(42)"),Block("li:0:1.","测试项目"))))
+        tap(second.title)
+        ui.waitUntil(10000) { ui.onAllNodesWithText("軟件開發").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("print(42)").assertExists()
+        tap("原文")
+        ui.onNodeWithText("软件开发").assertExists()
+        ui.onNodeWithContentDescription("返回").performClick()
+        tap("設定")
         tap("English")
         ui.onNodeWithText("Sources").assertIsDisplayed()
         ui.activityRule.scenario.recreate()
@@ -46,6 +60,9 @@ class ReaderTest {
         tap(story.title)
         ui.waitUntil(10000) { ui.onAllNodesWithText("Local body test").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Reading offline copy").assertIsDisplayed()
+        tap("Original")
+        ui.onNodeWithText(story.title).assertIsDisplayed()
+        tap("Translation")
         ui.onNodeWithContentDescription("Back").performClick()
         ui.onNodeWithText(story.title).assertIsDisplayed()
     }

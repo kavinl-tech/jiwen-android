@@ -69,7 +69,16 @@ ROCm 博客|ROCm 部落格|ROCm blog
 浅色|淺色|Light
 深色|深色|Dark
 界面语言|介面語言|App language
-文章保留原文语言。|文章保留原文語言。|Articles stay in their original language.
+正文跟随界面语言，首次中英互译需联网下载约 30 MB 语言包。|內文跟隨介面語言，首次中英互譯需連網下載約 30 MB 語言包。|Articles follow the app language. First use downloads a translation model of about 30 MB.
+原文|原文|Original
+译文|譯文|Translation
+正在准备翻译，首次需下载语言包|正在準備翻譯，首次需下載語言包|Preparing translation. First use downloads a model.
+部分内容未翻译，请检查网络或语言包|部分內容未翻譯，請檢查網路或語言包|Some text is untranslated. Check the connection or model.
+由 Google 翻译提供机器翻译|由 Google 翻譯提供機器翻譯|Translated by Google
+代码|程式碼|Code
+复制|複製|Copy
+已复制|已複製|Copied
+离线摘要|離線摘要|Offline summary
 资讯来源|資訊來源|Sources
 打开应用时若距上次刷新超过 30 分钟，会自动检查更新。无法连接时保留上次的内容。点击右侧按钮可单独重试。|開啟時若距上次更新超過 30 分鐘，會自動檢查更新。無法連線時保留上次內容，可按右側按鈕重試。|Checks for updates when opened after 30 minutes. Previous content stays available if a source is unreachable. Tap its refresh button to retry.
 内置快照|內建快照|Included snapshot
