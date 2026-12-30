@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import android.app.Application
 import org.junit.*
+import org.junit.Assert.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -15,12 +16,43 @@ class ReaderTest {
     private val ui=createAndroidComposeRule<MainActivity>()
     @get:Rule val rule=org.junit.rules.RuleChain.outerRule(object:org.junit.rules.ExternalResource(){
         override fun before() {
-            ApplicationProvider.getApplicationContext<Application>().getSharedPreferences("reader",0).edit()
-                .clear().putLong("attempt",System.currentTimeMillis()).commit()
+            val app=ApplicationProvider.getApplicationContext<Application>()
+            app.getSharedPreferences("reader",0).edit().clear()
+                .putInt("language",1).putLong("attempt",System.currentTimeMillis()).commit()
         }
     }).around(ui)
     private fun tap(text:String) = ui.onAllNodesWithText(text).onLast().performClick()
-    @Test fun offlineReading() {
+    @Test fun readingFlow() {
+        offlineReading()
+        languageAndCachedArticle()
+    }
+    private fun languageAndCachedArticle() {
+        ui.waitUntil(15000) { ui.onAllNodesWithText("关注优先").fetchSemanticsNodes().isNotEmpty() }
+        tap("设置")
+        tap("繁體")
+        ui.onNodeWithText("介面語言").assertIsDisplayed()
+        tap("English")
+        ui.onNodeWithText("Sources").assertIsDisplayed()
+        ui.activityRule.scenario.recreate()
+        ui.waitUntil(15000) { ui.onAllNodesWithText("App language").fetchSemanticsNodes().isNotEmpty() }
+        tap("Companies")
+        ui.onNodeWithText("ByteDance").performClick()
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val story=decode(app.assets.open("initial.json").bufferedReader().use {it.readText()}).first {it.id==7}
+        val body=Article(listOf(Block("p","Local body test")))
+        assertEquals(body,Library(app).cached(story))
+        Library(app).save(story,Article(listOf(Block("p","Preview")),true))
+        assertEquals(body,Library(app).cached(story))
+        tap(story.title)
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Local body test").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Reading offline copy").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText(story.title).assertIsDisplayed()
+    }
+    private fun offlineReading() {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val item=decode(app.assets.open("initial.json").bufferedReader().use {it.readText()}).first {it.id==7}
+        Library(app).save(item,Article(listOf(Block("p","Local body test"))))
         ui.waitUntil(15000) { ui.onAllNodesWithText("关注优先").fetchSemanticsNodes().isNotEmpty() }
         tap("只看关注")
         tap("选择厂商")

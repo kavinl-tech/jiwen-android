@@ -108,15 +108,20 @@ private fun timestamp(value:String):Long {
     }.getOrDefault(0)
 }
 
-fun parse(s:Source, raw:String):List<Story> {
+fun parse(s:Source, raw:String, cache:((Story,Article)->Unit)?=null):List<Story> {
     val base = URI(s.url)
     val out = mutableListOf<Story>()
-    fun add(title:String,link:String,date:String) {
+    fun add(title:String,link:String,date:String,body:((Story)->Article)?=null) {
         val t = timestamp(date)
         if(title.isBlank() || link.isBlank() || t<=0) return
         val uri = runCatching { base.resolve(link.trim()) }.getOrNull() ?: return
         if(uri.scheme!="https" || uri.host!=base.host || uri.userInfo!=null) return
-        out += Story(s.id,title.trim().take(300),uri.toASCIIString(),t)
+        val item=Story(s.id,title.trim().take(300),uri.toASCIIString(),t)
+        out += item
+        if(cache!=null && body!=null && out.size<=20) runCatching {
+            val a=body(item)
+            if(a.readable) cache(item,a)
+        }
     }
     when(s.id) {
         33,34 -> {
@@ -132,7 +137,9 @@ fun parse(s:Source, raw:String):List<Story> {
             for(i in 0 until items.length()) {
                 val obj = items.getJSONObject(i)
                 val cn = obj.getJSONObject("ArticleSubContentZh")
-                add(cn.optString("Title"),"/zh/blog/"+cn.getString("TitleKey"),obj.getJSONObject("ArticleMeta").getLong("PublishDate").toString())
+                add(cn.optString("Title"),"/zh/blog/"+cn.getString("TitleKey"),obj.getJSONObject("ArticleMeta").getLong("PublishDate").toString()) {
+                    Article(listOf(Block("p",cn.optString("Abstract"))),true)
+                }
             }
         }
         2,10,12,21,28 -> {
@@ -145,10 +152,14 @@ fun parse(s:Source, raw:String):List<Story> {
                 10 -> page.select(".update-container").forEach { row ->
                     val title=row.select("[data-component-part=update-description]").text()
                     val date=row.select("[data-component-part=update-label]").text()
-                    add(title,"#"+row.id().ifBlank { "$date-$title".replace(" ","-") },date)
+                    add(title,"#"+row.id().ifBlank { "$date-$title".replace(" ","-") },date) {
+                        extractBlocks(it,row.selectFirst("[data-component-part=update-content]") ?: row)
+                    }
                 }
                 12 -> page.select(".menu-card").forEach { row ->
-                    add(row.select(".card-title").text(),row.select("a[href^=/news/]").attr("href"),row.select(".resources-explore-meta-row span").first()?.text().orEmpty())
+                    add(row.select(".card-title").text(),row.select("a[href^=/news/]").attr("href"),row.select(".resources-explore-meta-row span").first()?.text().orEmpty()) {
+                        Article(listOf(Block("p",row.select(".card-desc").text())),true)
+                    }
                 }
                 21 -> page.select("a:has(article)").forEach { a ->
                     add(a.select("h2").text(),a.attr("href"),a.select("time").text())
@@ -160,7 +171,9 @@ fun parse(s:Source, raw:String):List<Story> {
                     val date=row.select("h3").text()
                     val tags=row.select(".rkb-update-tag").eachText().distinct().joinToString("、")
                     val key=row.id().ifBlank { "$date-${name.hashCode()}" }
-                    add(if(tags.isBlank())summary else "$summary · $tags","#$key",date)
+                    add(if(tags.isBlank())summary else "$summary · $tags","#$key",date) {
+                        extractBlocks(it,row.selectFirst(".rkb-update-body") ?: row)
+                    }
                 }
             }
         }
@@ -171,7 +184,12 @@ fun parse(s:Source, raw:String):List<Story> {
                 val href = link?.attr("href").orEmpty().ifBlank { link?.text().orEmpty().ifBlank { row.select("id").text() } }
                 val title = Parser.unescapeEntities(row.select("title").text(),false)
                 val date = row.select("pubDate,published").first()?.text() ?: row.select("updated").text()
-                if(title.isNotBlank()) add(if(base.host=="github.com") s.label+" · "+title else title,href,date)
+                if(title.isNotBlank()) add(if(base.host=="github.com") s.label+" · "+title else title,href,date) {
+                    val content=row.children().firstOrNull { el->el.tagName() in listOf("content:encoded","content") }
+                        ?: row.selectFirst("description,summary")
+                    extractBlocks(it,Jsoup.parseBodyFragment(content?.wholeText().orEmpty(),it.url).body(),
+                        s.id in listOf(1,4,18))
+                }
             }
         }
     }

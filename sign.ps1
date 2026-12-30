@@ -18,7 +18,7 @@ if(!(Test-Path -LiteralPath $key)){
     & keytool.exe -genkeypair -keystore $key -storetype PKCS12 -storepass:file $secret -alias jiwen -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Jiwen Android'
     if($LASTEXITCODE -ne 0){throw 'Key generation failed'}
 }
-$apk=Join-Path $PSScriptRoot 'Jiwen-1.0.0.apk'
+$apk=Join-Path $PSScriptRoot 'Jiwen-1.1.0.apk'
 & "$bin\apksigner.bat" sign --ks $key --ks-key-alias jiwen --ks-pass "file:$secret" --out $apk $unsigned
 if($LASTEXITCODE -ne 0){throw 'Signing failed'}
 & "$bin\apksigner.bat" verify --verbose --print-certs $apk
